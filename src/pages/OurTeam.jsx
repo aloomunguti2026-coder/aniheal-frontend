@@ -11,7 +11,7 @@ const DEFAULT_SPECIALIST_IMAGE =
   'https://lh3.googleusercontent.com/aida-public/AB6AXuAwEQECb8OurVoi2GFDxSPomx5mCzT1SPE2x6JKkK4uwMPyk36iit-a7RG1-Qt28yyNu-iiQqN-C7zWmf3jnNf0ERgucQupyrUKISH80Ov4HXHZIZ1n_zBZ-92rZqr7TzQ8xM7i9pZ5pwvilXPSndralMnY9aBrtKJpQj5YltnY8A1pq5x4ghVeQtwzFyr516MZ_UDD5uXEpxDhp_g8eq4EK23Ye7UCLLacU8LqbbPAq2La-_VWujuo';
 
 export default function OurTeam() {
-  const { team: dbTeam, hubs: dbHubs, blocks, settings, loading } = useContent();
+  const { team: dbTeam, hubs: dbHubs, blocks, settings, teamLoading } = useContent();
   const [activeFilter, setActiveFilter] = useState('all');
 
   const emergencyPhone = settings?.emergencyPhone || settings?.hotlinePhone || settings?.primaryPhone || '+254 700 264 432';
@@ -158,7 +158,7 @@ export default function OurTeam() {
           <section className="w-full bg-surface py-space-xl px-margin-mobile lg:px-margin">
             <div className="max-w-[1280px] mx-auto space-y-space-xl">
               {/* Loading Skeleton */}
-              {loading && teamList.length === 0 && (
+              {teamLoading && teamList.length === 0 && (
                 <div className="space-y-6">
                   <div className="bg-surface-clinical rounded-xl p-8 border border-border-hairline animate-pulse">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -357,7 +357,7 @@ export default function OurTeam() {
                   ))}
                 </div>
               ) : (
-                !loading && !showDirector && teamList.length > 0 ? (
+                !teamLoading && !showDirector && teamList.length > 0 ? (
                   <div className="py-16 text-center bg-surface-clinical rounded-2xl border border-dashed border-border-hairline space-y-3">
                     <span className="material-symbols-outlined text-[48px] text-outline">group_off</span>
                     <h3 className="font-headline-sm font-bold text-on-surface">
@@ -374,7 +374,7 @@ export default function OurTeam() {
                       View All Faculty
                     </button>
                   </div>
-                ) : !loading && !showDirector && teamList.length === 0 ? (
+                ) : !teamLoading && !showDirector && teamList.length === 0 ? (
                   <div className="py-16 text-center bg-surface-clinical rounded-2xl border border-dashed border-border-hairline space-y-3">
                     <span className="material-symbols-outlined text-[48px] text-outline">group_off</span>
                     <h3 className="font-headline-sm font-bold text-on-surface">

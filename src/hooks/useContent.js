@@ -58,26 +58,38 @@ export function useContent() {
     faqs: Array.isArray(initialCache?.faqs) ? initialCache.faqs : [],
     research: Array.isArray(initialCache?.research) ? initialCache.research : [],
     collaborations: Array.isArray(initialCache?.collaborations) ? initialCache.collaborations : [],
-    loading: !initialCache || !Array.isArray(initialCache?.team) || initialCache.team.length === 0,
+    loading: !initialCache,
+    teamLoading: !Array.isArray(initialCache?.team),
     error: null,
   });
+
+  const fetchTeam = useCallback(async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/public/team`);
+      if (!response.ok) {
+        throw new Error(`Team request failed with status ${response.status}`);
+      }
+
+      const json = await response.json();
+      if (!json?.success || !Array.isArray(json.data)) {
+        throw new Error('Team API returned an invalid response');
+      }
+
+      setData((prev) => {
+        const next = { ...prev, team: json.data, teamLoading: false };
+        saveCache(next);
+        return next;
+      });
+    } catch (error) {
+      console.warn('AniHeal team API fetch error, preserving local cache:', error);
+      setData((prev) => ({ ...prev, teamLoading: false }));
+    }
+  }, []);
 
   const fetchAllContent = useCallback(async () => {
     if (typeof window === 'undefined') return;
 
-    // Fast independent fetch for team members to display instantly without waiting for slower endpoints
-    fetch(`${API_BASE_URL}/public/team`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json) => {
-        if (json?.success && Array.isArray(json.data) && json.data.length > 0) {
-          setData((prev) => {
-            const next = { ...prev, team: json.data, loading: false };
-            saveCache(next);
-            return next;
-          });
-        }
-      })
-      .catch(() => {});
+    fetchTeam();
 
     try {
       const [
@@ -86,7 +98,6 @@ export function useContent() {
         servicesRes,
         productsRes,
         pricingRes,
-        teamRes,
         hubsRes,
         faqsRes,
         researchRes,
@@ -97,7 +108,6 @@ export function useContent() {
         fetch(`${API_BASE_URL}/public/services`),
         fetch(`${API_BASE_URL}/products`),
         fetch(`${API_BASE_URL}/public/pricing-plans`),
-        fetch(`${API_BASE_URL}/public/team`),
         fetch(`${API_BASE_URL}/public/hubs`),
         fetch(`${API_BASE_URL}/public/faqs`),
         fetch(`${API_BASE_URL}/public/research`),
@@ -123,7 +133,6 @@ export function useContent() {
       const servicesResData = await extractResult(servicesRes);
       const productsResData = await extractResult(productsRes);
       const pricingResData = await extractResult(pricingRes);
-      const teamResData = await extractResult(teamRes);
       const hubsResData = await extractResult(hubsRes);
       const faqsResData = await extractResult(faqsRes);
       const researchResData = await extractResult(researchRes);
@@ -160,9 +169,8 @@ export function useContent() {
           pricing: pricingResData.success
             ? (Array.isArray(pricingResData.data) ? pricingResData.data : [])
             : prev.pricing,
-          team: teamResData.success
-            ? (Array.isArray(teamResData.data) ? teamResData.data : [])
-            : prev.team,
+          team: prev.team,
+          teamLoading: prev.teamLoading,
           hubs: hubsResData.success
             ? (Array.isArray(hubsResData.data) ? hubsResData.data : [])
             : prev.hubs,
@@ -186,7 +194,7 @@ export function useContent() {
       console.warn('AniHeal Public API fetch error, preserving local cache:', err);
       setData((prev) => ({ ...prev, loading: false, error: err }));
     }
-  }, []);
+  }, [fetchTeam]);
 
   useEffect(() => {
     fetchAllContent();
