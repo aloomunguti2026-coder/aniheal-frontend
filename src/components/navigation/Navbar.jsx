@@ -241,12 +241,12 @@ export default function Navbar() {
           <button
             type="button"
             onClick={openVetContact}
-            className="hidden sm:inline-flex items-center justify-center h-11 px-4 rounded-full bg-error text-on-error font-label-lg text-label-lg hover:bg-error/90 transition-all shadow-sm hover:-translate-y-0.5 font-bold whitespace-nowrap cursor-pointer motion-safe:animate-pulse"
+            className="hidden sm:inline-flex items-center justify-center h-8 px-2.5 xl:h-9 xl:px-3 rounded-full bg-error text-on-error font-label-md text-xs xl:text-sm hover:bg-error/90 transition-all shadow-sm hover:-translate-y-0.5 font-bold whitespace-nowrap cursor-pointer motion-safe:animate-pulse"
           >
             Talk to Vet
           </button>
           <Link
-            className="hidden sm:inline-flex items-center justify-center h-11 px-4 sm:px-5 rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-all shadow-[0_2px_4px_rgba(20,83,45,0.12)] hover:-translate-y-0.5 font-bold whitespace-nowrap"
+            className="hidden sm:inline-flex items-center justify-center h-8 px-2.5 xl:h-9 xl:px-3 rounded-full bg-primary-container text-on-primary font-label-md text-xs xl:text-sm hover:bg-primary transition-all shadow-[0_2px_4px_rgba(20,83,45,0.12)] hover:-translate-y-0.5 font-bold whitespace-nowrap"
             to="/appointment-booking"
           >
             Book Appointment
@@ -390,16 +390,15 @@ export default function Navbar() {
             <button
               type="button"
               onClick={openVetContact}
-              className="px-3 py-2.5 rounded-xl font-label-md bg-error text-on-error font-bold flex items-center justify-center shadow-sm cursor-pointer motion-safe:animate-pulse"
+              className="flex h-10 min-w-0 items-center justify-center rounded-lg px-2 font-label-md text-label-md bg-error text-on-error font-bold whitespace-nowrap shadow-sm cursor-pointer motion-safe:animate-pulse"
             >
               <span>Talk to Vet</span>
             </button>
             <Link
               to="/appointment-booking"
               onClick={closeMobileMenu}
-              className="px-3 py-2.5 rounded-xl font-label-md bg-primary-container text-on-primary font-bold flex items-center justify-center gap-1.5 shadow-sm"
+              className="flex h-10 min-w-0 items-center justify-center rounded-lg px-2 font-label-md text-label-md bg-primary-container text-on-primary font-bold whitespace-nowrap shadow-sm"
             >
-              <span className="material-symbols-outlined text-[18px]">calendar_month</span>
               <span>Book Appointment</span>
             </Link>
           </div>
