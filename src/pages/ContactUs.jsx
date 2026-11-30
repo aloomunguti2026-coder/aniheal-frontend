@@ -119,7 +119,7 @@ export default function ContactUs() {
     <div className="bg-surface font-body-md text-body-md text-on-surface antialiased">
       <Navbar />
 
-      <main className="w-full pt-20 bg-surface min-h-[calc(100vh-80px)] animate-fade-in">
+      <main className="w-full pt-20 md:pt-24 xl:pt-20 bg-surface min-h-[calc(100vh-80px)] md:min-h-[calc(100vh-96px)] xl:min-h-[calc(100vh-80px)] animate-fade-in">
         <div className="flex flex-col w-full">
           {/* Top Emergency Ticker & Dispatch Availability */}
           <section className="w-full bg-surface-container-high py-2.5 px-margin-mobile lg:px-margin border-b border-border-hairline">

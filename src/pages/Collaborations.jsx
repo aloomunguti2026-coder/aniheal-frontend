@@ -110,7 +110,7 @@ export default function Collaborations() {
     <div className="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col">
       <Navbar />
 
-      <main className="flex-1 w-full pt-20">
+      <main className="flex-1 w-full pt-20 md:pt-24 xl:pt-20">
         {/* Hero Section */}
       <section className="relative py-16 lg:py-20 bg-gradient-to-b from-primary/10 via-surface-tinted/40 to-surface border-b border-border-hairline overflow-hidden">
         <div className="max-w-[1280px] mx-auto px-margin-mobile lg:px-margin text-center relative z-10">

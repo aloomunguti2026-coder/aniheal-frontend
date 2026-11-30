@@ -7,7 +7,7 @@ import { useContent } from '../hooks/useContent';
 import { API_BASE_URL } from '../services/api';
 
 export default function Home() {
-  const { blocks, services, collaborations, settings } = useContent();
+  const { blocks, services, products, collaborations, settings } = useContent();
 
   const heroBlock = blocks['home_hero'] || {
     title: 'Professional Consultancy You Can Trust',
@@ -67,11 +67,11 @@ export default function Home() {
 
   const bookingHeaderBlock = blocks['home_booking_header'] || {
     badge: 'FIELD CLINICAL APPOINTMENT',
-    title: 'Schedule Farm Visit',
-    body: 'Direct dispatch to commercial farms, smallholder dairy units, ranches, and companion animal households throughout Kenya.',
+    title: 'Is your farm animal or pet sick?',
+    body: 'Get help from us within no time.',
     metadata: {
       emergencyTitle: 'Acute Animal Emergency?',
-      emergencyBody: 'Do not wait for form confirmation. Call our 24/7 Field Ambulatory Hotline directly at',
+      emergencyBody: 'You can call or chat with us on WhatsApp using our official number.',
       whatsappTitle: 'WhatsApp Photo/Tele-Triage',
       whatsappSubtitle: 'Send photos/video of symptoms',
     },
@@ -108,6 +108,9 @@ export default function Home() {
 
   const displayedServices = Array.isArray(services)
     ? services.filter((s) => s.isPublished !== false)
+    : [];
+  const featuredProducts = Array.isArray(products)
+    ? products.filter((product) => product.isPublished !== false).slice(0, 3)
     : [];
 
   const [formData, setFormData] = React.useState({
@@ -183,7 +186,7 @@ export default function Home() {
     <div className="bg-surface font-body-md text-on-surface antialiased">
       <Navbar />
 
-      <main className="w-full pt-20 bg-surface min-h-[calc(100vh-80px)]">
+      <main className="w-full pt-20 md:pt-24 xl:pt-20 bg-surface min-h-[calc(100vh-80px)] md:min-h-[calc(100vh-96px)] xl:min-h-[calc(100vh-80px)]">
         <div className="flex flex-col w-full">
           {/* Hero Section */}
           <section className="relative w-full bg-surface-clinical overflow-hidden py-space-xl lg:py-space-2xl">
@@ -499,11 +502,10 @@ export default function Home() {
                         {bookingHeaderBlock.badge || 'FIELD CLINICAL APPOINTMENT'}
                       </div>
                       <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold">
-                        {bookingHeaderBlock.title || 'Schedule Farm Visit'}
+                        Is your farm animal or pet sick?
                       </h2>
                       <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                        {bookingHeaderBlock.body ||
-                          'Direct dispatch to commercial farms, smallholder dairy units, ranches, and companion animal households throughout Kenya.'}
+                        Get help from us within no time.
                       </p>
                       {/* Urgent Triage Box */}
                       <div className="p-space-md rounded-xl bg-error-container text-on-error-container flex flex-col gap-space-xs border border-error/20">
@@ -514,37 +516,22 @@ export default function Home() {
                           {bookingHeaderBlock.metadata?.emergencyTitle || 'Acute Animal Emergency?'}
                         </div>
                         <p className="font-body-sm text-body-sm">
-                          {bookingHeaderBlock.metadata?.emergencyBody ||
-                            'Do not wait for form confirmation. Call our 24/7 Field Ambulatory Hotline directly at'}{' '}
+                          You can{' '}
                           <a href={`tel:${emergencyPhone.replace(/\s+/g, '')}`} className="font-bold underline">
+                            call
+                          </a>{' '}
+                          or chat with us on WhatsApp by clicking our official number:{' '}
+                          <a
+                            href={`https://wa.me/${emergencyPhone.replace(/[^0-9]/g, '')}`}
+                            className="font-bold underline"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
                             {emergencyPhone}
                           </a>
                           .
                         </p>
                       </div>
-                    </div>
-
-                    {/* WhatsApp Live Triage Shortcut */}
-                    <div className="mt-space-lg pt-space-md">
-                      <a
-                        className="w-full flex items-center justify-between p-space-md rounded-xl bg-surface-tinted hover:bg-secondary-container transition-colors text-primary border border-border-hairline"
-                        href={`https://wa.me/${emergencyPhone.replace(/[^0-9]/g, '')}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <div className="flex items-center gap-space-sm">
-                          <span className="material-symbols-outlined text-[24px]">chat</span>
-                          <div className="flex flex-col text-left">
-                            <span className="font-label-md text-label-md font-bold text-on-surface">
-                              {bookingHeaderBlock.metadata?.whatsappTitle || 'WhatsApp Photo/Tele-Triage'}
-                            </span>
-                            <span className="font-body-sm text-body-sm text-on-surface-variant">
-                              {bookingHeaderBlock.metadata?.whatsappSubtitle || 'Send photos/video of symptoms'}
-                            </span>
-                          </div>
-                        </div>
-                        <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
-                      </a>
                     </div>
                   </div>
 
@@ -558,7 +545,7 @@ export default function Home() {
                             className="font-label-md text-label-md text-on-surface font-semibold"
                             htmlFor="livestockCategory"
                           >
-                            Animal Category / Herd Type
+                            Sick Animal
                           </label>
                           <select
                             className="h-11 px-3 rounded-lg bg-surface-subtle border border-border-hairline text-body-md font-body-md text-on-surface focus:outline-none focus:bg-surface-clinical focus:border-primary"
@@ -567,7 +554,7 @@ export default function Home() {
                             onChange={handleChange}
                             required
                           >
-                            <option value="">Select Livestock / Animal Type</option>
+                            <option value="">Select sick animal</option>
                             <option value="dairy">Dairy Cattle </option>
                             <option value="beef">Beef Cattle / Ranch Production</option>
                             <option value="shoats">Goats &amp; Sheep (Small Ruminants)</option>
@@ -657,16 +644,17 @@ export default function Home() {
                             className="font-label-md text-label-md text-on-surface font-semibold"
                             htmlFor="herdCount"
                           >
-                            Herd Headcount / Cases
+                            Are more than one animal sick?
                           </label>
                           <input
                             className="h-11 px-3 rounded-lg bg-surface-subtle border border-border-hairline text-body-md font-body-md text-on-surface focus:outline-none focus:bg-surface-clinical focus:border-primary"
                             id="herdCount"
-                            placeholder="e.g. 24 Dairy Cows"
+                            placeholder="Enter the number, or 1 if only one"
                             value={formData.herdCount}
                             onChange={handleChange}
                             required
-                            type="text"
+                            type="number"
+                            min="1"
                           />
                         </div>
                       </div>
@@ -678,12 +666,12 @@ export default function Home() {
                             className="font-label-md text-label-md text-on-surface font-semibold"
                             htmlFor="producerName"
                           >
-                            Farmer / Farm Enterprise Name
+                            Your name
                           </label>
                           <input
                             className="h-11 px-3 rounded-lg bg-surface-subtle border border-border-hairline text-body-md font-body-md text-on-surface focus:outline-none focus:bg-surface-clinical focus:border-primary"
                             id="producerName"
-                            placeholder="Full Name or Farm Registry"
+                            placeholder="Your name"
                             value={formData.producerName}
                             onChange={handleChange}
                             required
@@ -695,7 +683,7 @@ export default function Home() {
                             className="font-label-md text-label-md text-on-surface font-semibold"
                             htmlFor="producerPhone"
                           >
-                            Primary Telephone / M-Pesa Contact
+                            Your number (easy to reach you)
                           </label>
                           <input
                             className="h-11 px-3 rounded-lg bg-surface-subtle border border-border-hairline text-body-md font-body-md text-on-surface focus:outline-none focus:bg-surface-clinical focus:border-primary"
@@ -715,12 +703,12 @@ export default function Home() {
                           className="font-label-md text-label-md text-on-surface font-semibold"
                           htmlFor="clinicalNotes"
                         >
-                          Clinical Symptoms or Objectives
+                          How does the animal/animals look?
                         </label>
                         <textarea
                           className="p-3 rounded-lg bg-surface-subtle border border-border-hairline text-body-md font-body-md text-on-surface focus:outline-none focus:bg-surface-clinical focus:border-primary"
                           id="clinicalNotes"
-                          placeholder="Describe symptoms (e.g. drop in milk production, fever, breathing distress, sudden mortalities, or breeding audit goals)..."
+                          placeholder="Describe how the animal or animals look and what you have noticed..."
                           rows="3"
                           value={formData.clinicalNotes}
                           onChange={handleChange}
@@ -800,6 +788,115 @@ export default function Home() {
                   </div>
                 </div>
               </div>
+            </div>
+          </section>
+
+          {/* Company Products & Clinical Supplies */}
+          <section className="w-full bg-surface-subtle py-space-2xl border-t border-border-hairline">
+            <div className="max-w-7xl mx-auto px-margin-mobile lg:px-gutter flex flex-col gap-space-xl">
+              <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-space-md">
+                <div className="max-w-2xl flex flex-col gap-space-xs">
+                  <span className="font-label-sm text-label-sm text-primary uppercase font-bold tracking-widest">
+                    Shop AniHeal
+                  </span>
+                  <h2 className="font-headline-xl text-headline-xl text-on-surface font-bold tracking-tight">
+                    Company Products &amp; Clinical Supplies
+                  </h2>
+                  <p className="font-body-md text-body-md text-on-surface-variant">
+                    Browse veterinary products and clinical supplies available to buy from AniHeal.
+                  </p>
+                </div>
+                <Link
+                  to="/products"
+                  className="inline-flex w-fit items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 font-label-md text-label-md font-bold text-on-primary shadow-sm transition-colors hover:bg-secondary"
+                >
+                  Browse All Products
+                  <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </Link>
+              </div>
+
+              {featuredProducts.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-lg">
+                  {featuredProducts.map((product) => {
+                    const productPath = `/products/${product.slug || product._id}`;
+                    const imageUrl = product.images?.[0]?.url;
+
+                    return (
+                      <article
+                        key={product._id || product.slug}
+                        className="group flex flex-col overflow-hidden rounded-2xl border border-border-hairline bg-surface-clinical shadow-sm transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg"
+                      >
+                        <Link
+                          to={productPath}
+                          className="relative flex aspect-4/3 items-center justify-center overflow-hidden bg-surface-tinted/40"
+                        >
+                          {imageUrl ? (
+                            <img
+                              src={imageUrl}
+                              alt={product.images[0]?.altText || product.name}
+                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            />
+                          ) : (
+                            <div className="flex flex-col items-center justify-center text-outline">
+                              <span className="material-symbols-outlined text-[48px]">medication</span>
+                              <span className="mt-1 font-label-sm text-label-sm">AniHeal Product</span>
+                            </div>
+                          )}
+                          <span className="absolute left-3 top-3 rounded-full border border-border-hairline bg-surface-clinical/90 px-2.5 py-1 font-label-sm text-label-sm font-bold uppercase tracking-wider text-primary backdrop-blur-sm">
+                            {product.category?.replace('_', ' ') || 'Veterinary supply'}
+                          </span>
+                          <span
+                            className={`absolute bottom-3 left-3 rounded-md px-2 py-0.5 font-label-sm text-[11px] font-semibold ${
+                              product.stockQuantity > 0
+                                ? 'bg-primary text-on-primary'
+                                : 'bg-error text-on-error'
+                            }`}
+                          >
+                            {product.stockQuantity > 0 ? 'In Stock' : 'Available to order'}
+                          </span>
+                        </Link>
+
+                        <div className="flex flex-1 flex-col justify-between gap-space-md p-space-md">
+                          <div className="flex flex-col gap-2">
+                            <h3 className="font-headline-sm text-headline-sm font-bold text-on-surface transition-colors group-hover:text-primary">
+                              <Link to={productPath}>{product.name}</Link>
+                            </h3>
+                            <p className="line-clamp-2 font-body-sm text-body-sm text-on-surface-variant">
+                              {product.description || 'View product details and ordering information.'}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-3 border-t border-border-hairline pt-space-sm">
+                            <span className="font-headline-sm text-headline-sm font-bold text-primary">
+                              KES {Number(product.price).toLocaleString()}
+                            </span>
+                            <Link
+                              to={productPath}
+                              className="inline-flex items-center gap-1 rounded-xl bg-primary px-3 py-2 font-label-md text-label-md font-bold text-on-primary transition-colors hover:bg-secondary"
+                            >
+                              View &amp; Order
+                              <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                            </Link>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-border-hairline bg-surface-clinical p-space-lg text-center">
+                  <p className="font-body-md text-body-md text-on-surface-variant">
+                    Explore AniHeal’s veterinary products and clinical supplies in our online catalog.
+                  </p>
+                  <Link
+                    to="/products"
+                    className="mt-space-sm inline-flex items-center gap-2 font-label-md text-label-md font-bold text-primary hover:underline"
+                  >
+                    Explore the product catalog
+                    <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                  </Link>
+                </div>
+              )}
             </div>
           </section>
 

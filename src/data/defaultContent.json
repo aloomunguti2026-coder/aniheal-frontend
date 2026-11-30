@@ -93,11 +93,11 @@
     },
     "home_booking_header": {
       "badge": "FIELD CLINICAL APPOINTMENT",
-      "title": "Schedule Farm Visit",
-      "body": "Direct dispatch to commercial farms, smallholder dairy units, ranches, and companion animal households throughout Kenya.",
+      "title": "Is your farm animal or pet sick?",
+      "body": "Get help from us within no time.",
       "metadata": {
         "emergencyTitle": "Acute Animal Emergency?",
-        "emergencyBody": "Do not wait for form confirmation. Call our 24/7 Field Ambulatory Hotline directly at",
+        "emergencyBody": "You can call or chat with us on WhatsApp using our official number.",
         "whatsappTitle": "WhatsApp Photo/Tele-Triage",
         "whatsappSubtitle": "Send photos/video of symptoms"
       }

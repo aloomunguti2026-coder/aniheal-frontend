@@ -278,7 +278,7 @@ export default function BookAppointment() {
     <div className="bg-surface font-body-md text-on-surface antialiased min-h-screen flex flex-col justify-between">
       <Navbar />
 
-      <main className="w-full pt-20 bg-surface flex-1">
+      <main className="w-full pt-20 md:pt-24 xl:pt-20 bg-surface flex-1">
         <div className="flex flex-col w-full">
           {/* Triage Emergency Banner */}
           <section className="w-full bg-error-container text-on-error-container py-3 px-margin-mobile lg:px-margin shadow-sm">

@@ -24,3 +24,23 @@ if (rootElement && rootElement.hasChildNodes()) {
     </StrictMode>
   );
 }
+
+const revealPage = () => {
+  document.documentElement.classList.remove('app-loading');
+  document.getElementById('aniheal-page-loader')?.remove();
+};
+
+if (document.fonts) {
+  const fontLoading = Promise.allSettled([
+    document.fonts.load('400 14px Montserrat'),
+    document.fonts.load('24px "Material Symbols Outlined"'),
+  ]);
+  const revealTimeout = window.setTimeout(revealPage, 1800);
+
+  fontLoading.then(() => {
+    window.clearTimeout(revealTimeout);
+    window.requestAnimationFrame(revealPage);
+  });
+} else {
+  revealPage();
+}

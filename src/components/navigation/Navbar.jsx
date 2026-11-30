@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useContent } from '../../hooks/useContent';
 
@@ -6,9 +6,19 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [vetContactOpen, setVetContactOpen] = useState(false);
+  const previousFocusRef = useRef(null);
+  const mobileMenuToggleRef = useRef(null);
 
   const location = useLocation();
-  const { services: dbServices } = useContent();
+  const { services: dbServices, settings } = useContent();
+  const emergencyPhone =
+    settings?.emergencyPhone ||
+    settings?.hotlinePhone ||
+    settings?.primaryPhone ||
+    '+254 700 264 432';
+  const callPhone = emergencyPhone.replace(/[^\d+]/g, '');
+  const whatsappPhone = emergencyPhone.replace(/\D/g, '');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -38,8 +48,39 @@ export default function Navbar() {
     setMobileServicesOpen(false);
   };
 
+  const openVetContact = () => {
+    previousFocusRef.current = document.activeElement;
+    setVetContactOpen(true);
+    closeMobileMenu();
+  };
+
+  useEffect(() => {
+    if (!vetContactOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setVetContactOpen(false);
+      }
+    };
+
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+      if (previousFocusRef.current?.isConnected) {
+        previousFocusRef.current.focus();
+      } else {
+        mobileMenuToggleRef.current?.focus();
+      }
+    };
+  }, [vetContactOpen]);
+
   return (
-    <header
+    <>
+      <header
       className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
         scrolled
           ? 'bg-surface-clinical/95 backdrop-blur-md shadow-md shadow-emerald-950/5 border-b border-border-hairline'
@@ -47,9 +88,9 @@ export default function Navbar() {
       }`}
     >
       {/* Main Navigation Bar */}
-      <div className="h-20 max-w-[1360px] mx-auto px-margin-mobile lg:px-margin flex items-center justify-between gap-space-md">
+      <div className="h-20 md:h-24 xl:h-20 max-w-[1360px] mx-auto px-margin-mobile lg:px-margin flex flex-wrap md:content-center md:gap-y-0 items-center justify-between gap-space-md xl:flex-nowrap">
         {/* Brand Logo */}
-        <div className="flex items-center gap-3">
+        <div className="order-1 flex items-center gap-3 md:order-1 xl:order-none">
           <Link className="flex items-center gap-3 focus:outline-none" to="/" onClick={closeMobileMenu}>
             <img
               alt="AniHeal Logo"
@@ -68,10 +109,10 @@ export default function Navbar() {
         </div>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden xl:flex items-center gap-1.5">
+        <nav className="order-3 hidden w-full items-center justify-center gap-1.5 md:flex md:order-3 md:mt-0 md:justify-center md:gap-1 xl:order-none xl:mt-0 xl:w-auto xl:justify-start xl:gap-1.5">
           {/* Home */}
           <Link
-            className={`px-3.5 py-2 font-label-lg text-label-lg transition-colors rounded-lg ${isHome
+            className={`px-2 py-2 font-label-lg text-label-lg transition-colors rounded-lg md:text-xs xl:px-3.5 xl:text-label-lg ${isHome
               ? 'bg-primary-container text-on-primary-container font-semibold'
               : 'text-on-surface-variant hover:text-primary'
               }`}
@@ -84,19 +125,19 @@ export default function Navbar() {
           <div className="relative group">
             <Link
               to="/services"
-              className={`flex items-center gap-1 px-3.5 py-2 font-label-lg text-label-lg transition-colors rounded-lg ${isServicesActive
+              className={`flex items-center gap-1 px-2 py-2 font-label-lg text-label-lg transition-colors rounded-lg md:text-xs xl:px-3.5 xl:text-label-lg ${isServicesActive
                 ? 'bg-surface-tinted text-primary font-semibold'
                 : 'text-on-surface-variant hover:text-primary'
                 }`}
             >
               <span>Services &amp; Solutions</span>
-              <span className="material-symbols-outlined text-[18px] text-outline transition-transform duration-200 group-hover:rotate-180">
+              <span className="material-symbols-outlined text-[18px] text-outline transition-transform duration-200 group-hover:rotate-180 md:text-[16px] xl:text-[18px]">
                 expand_more
               </span>
             </Link>
 
             {/* Simple Clean Dropdown Panel */}
-            <div className="absolute top-full left-0 w-[560px] bg-surface-clinical rounded-2xl shadow-[0_16px_36px_rgba(20,83,45,0.12)] border border-border-hairline opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 p-6">
+            <div className="absolute top-full left-0 w-[480px] xl:w-[560px] bg-surface-clinical rounded-2xl shadow-[0_16px_36px_rgba(20,83,45,0.12)] border border-border-hairline opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 p-6">
               <div className="grid grid-cols-2 gap-6">
                 {/* Column 1: Clinical Services (Level 3 Items) */}
                 <div>
@@ -174,7 +215,7 @@ export default function Navbar() {
 
           {/* Our Team */}
           <Link
-            className={`px-3.5 py-2 font-label-lg text-label-lg transition-colors rounded-lg ${isTeam
+            className={`px-2 py-2 font-label-lg text-label-lg transition-colors rounded-lg md:text-xs xl:px-3.5 xl:text-label-lg ${isTeam
               ? 'bg-surface-tinted text-primary font-semibold'
               : 'text-on-surface-variant hover:text-primary'
               }`}
@@ -185,7 +226,7 @@ export default function Navbar() {
 
           {/* Contact Us */}
           <Link
-            className={`px-3.5 py-2 font-label-lg text-label-lg transition-colors rounded-lg ${isContact
+            className={`px-2 py-2 font-label-lg text-label-lg transition-colors rounded-lg md:text-xs xl:px-3.5 xl:text-label-lg ${isContact
               ? 'bg-surface-tinted text-primary font-semibold'
               : 'text-on-surface-variant hover:text-primary'
               }`}
@@ -196,20 +237,26 @@ export default function Navbar() {
         </nav>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-3">
+        <div className="order-2 flex items-center gap-2 sm:gap-3 md:order-2 xl:order-none">
+          <button
+            type="button"
+            onClick={openVetContact}
+            className="hidden sm:inline-flex items-center justify-center h-11 px-4 rounded-full bg-error text-on-error font-label-lg text-label-lg hover:bg-error/90 transition-all shadow-sm hover:-translate-y-0.5 font-bold whitespace-nowrap cursor-pointer motion-safe:animate-pulse"
+          >
+            Talk to Vet
+          </button>
           <Link
-            className="hidden sm:inline-flex items-center justify-center h-11 px-5 rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-all shadow-[0_2px_4px_rgba(20,83,45,0.12)] hover:-translate-y-0.5 font-bold"
+            className="hidden sm:inline-flex items-center justify-center h-11 px-4 sm:px-5 rounded-full bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-all shadow-[0_2px_4px_rgba(20,83,45,0.12)] hover:-translate-y-0.5 font-bold whitespace-nowrap"
             to="/appointment-booking"
           >
             Book Appointment
           </Link>
 
-
-
           {/* Mobile Menu Toggle */}
           <button
+            ref={mobileMenuToggleRef}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="xl:hidden p-2 rounded-lg text-on-surface hover:bg-surface-tinted cursor-pointer"
+            className="md:hidden p-2 rounded-lg text-on-surface hover:bg-surface-tinted cursor-pointer"
             aria-label="Toggle Navigation Menu"
           >
             <span className="material-symbols-outlined text-[24px]">
@@ -221,7 +268,7 @@ export default function Navbar() {
 
       {/* Mobile Navigation Dropdown */}
       {mobileMenuOpen && (
-        <div className="xl:hidden bg-surface-clinical border-t border-border-hairline px-margin-mobile py-4 shadow-lg flex flex-col gap-2 max-h-[85vh] overflow-y-auto animate-fade-in">
+        <div className="md:hidden bg-surface-clinical border-t border-border-hairline px-margin-mobile py-4 shadow-lg flex flex-col gap-2 max-h-[85vh] overflow-y-auto animate-fade-in">
           {/* Home */}
           <Link
             to="/"
@@ -338,29 +385,101 @@ export default function Navbar() {
             Contact Us
           </Link>
 
-          {/* Book Appointment (Mobile CTA) */}
-          <Link
-            to="/appointment-booking"
-            onClick={closeMobileMenu}
-            className="px-4 py-2.5 rounded-xl font-label-lg bg-primary text-on-primary font-bold flex items-center justify-center gap-2 shadow-sm"
-          >
-            <span className="material-symbols-outlined text-[20px]">calendar_month</span>
-            <span>Book Appointment</span>
-          </Link>
-
-
+          {/* Mobile navigation actions */}
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={openVetContact}
+              className="px-3 py-2.5 rounded-xl font-label-md bg-error text-on-error font-bold flex items-center justify-center shadow-sm cursor-pointer motion-safe:animate-pulse"
+            >
+              <span>Talk to Vet</span>
+            </button>
+            <Link
+              to="/appointment-booking"
+              onClick={closeMobileMenu}
+              className="px-3 py-2.5 rounded-xl font-label-md bg-primary-container text-on-primary font-bold flex items-center justify-center gap-1.5 shadow-sm"
+            >
+              <span className="material-symbols-outlined text-[18px]">calendar_month</span>
+              <span>Book Appointment</span>
+            </Link>
+          </div>
 
           {/* 24/7 Field Hotline */}
           <a
-            href="tel:+254700264432"
+            href={`tel:${callPhone}`}
             className="mt-2 flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-error text-on-error font-bold text-label-md shadow-sm"
           >
             <span className="material-symbols-outlined text-[18px]">phone_forwarded</span>
-            24/7 Field Hotline: +254 700 ANIHEAL
+            24/7 Field Hotline: {emergencyPhone}
           </a>
         </div>
       )}
     </header>
+      {vetContactOpen && (
+        <div
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-md animate-in fade-in duration-200"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setVetContactOpen(false);
+          }}
+          role="presentation"
+        >
+          <section
+            className="relative w-full max-w-md rounded-2xl border border-border-hairline bg-surface-clinical p-6 sm:p-8 text-center shadow-2xl animate-in zoom-in-95 duration-200"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="vet-contact-title"
+            aria-describedby="vet-contact-description"
+          >
+            <button
+              type="button"
+              onClick={() => setVetContactOpen(false)}
+              className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-tinted hover:text-primary cursor-pointer"
+              aria-label="Close contact options"
+              autoFocus
+            >
+              <span className="material-symbols-outlined">close</span>
+            </button>
+
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <span className="material-symbols-outlined text-[30px]">medical_services</span>
+            </div>
+            <h2
+              id="vet-contact-title"
+              className="font-headline-lg text-headline-lg font-bold text-on-surface"
+            >
+              Talk to a Vet
+            </h2>
+            <p
+              id="vet-contact-description"
+              className="mt-2 font-body-md text-body-md leading-relaxed text-on-surface-variant"
+            >
+              Call or chat with our veterinary team using the 24/7 hotline.
+            </p>
+            <p className="mt-4 font-label-lg text-label-lg font-bold text-on-surface">
+              {emergencyPhone}
+            </p>
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <a
+                href={`tel:${callPhone}`}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-label-md text-label-md font-bold text-on-primary transition-colors hover:bg-primary/90"
+              >
+                <span className="material-symbols-outlined text-[20px]">call</span>
+                Call Vet
+              </a>
+              <a
+                href={`https://wa.me/${whatsappPhone}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#128C7E] px-4 py-3 font-label-md text-label-md font-bold text-white transition-colors hover:bg-[#0f766e]"
+              >
+                <span className="material-symbols-outlined text-[20px]">chat</span>
+                WhatsApp
+              </a>
+            </div>
+          </section>
+        </div>
+      )}
+    </>
   );
 }
 
