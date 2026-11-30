@@ -63,127 +63,43 @@ export function useContent() {
     error: null,
   });
 
-  const fetchTeam = useCallback(async () => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/public/team`);
-      if (!response.ok) {
-        throw new Error(`Team request failed with status ${response.status}`);
-      }
-
-      const json = await response.json();
-      if (!json?.success || !Array.isArray(json.data)) {
-        throw new Error('Team API returned an invalid response');
-      }
-
-      setData((prev) => {
-        const next = { ...prev, team: json.data, teamLoading: false };
-        saveCache(next);
-        return next;
-      });
-    } catch (error) {
-      console.warn('AniHeal team API fetch error, preserving local cache:', error);
-      setData((prev) => ({ ...prev, teamLoading: false }));
-    }
-  }, []);
-
   const fetchAllContent = useCallback(async () => {
     if (typeof window === 'undefined') return;
 
-    fetchTeam();
-
     try {
-      const [
-        settingsRes,
-        blocksRes,
-        servicesRes,
-        productsRes,
-        pricingRes,
-        hubsRes,
-        faqsRes,
-        researchRes,
-        collaborationsRes,
-      ] = await Promise.allSettled([
-        fetch(`${API_BASE_URL}/public/settings`),
-        fetch(`${API_BASE_URL}/public/content/all`),
-        fetch(`${API_BASE_URL}/public/services`),
-        fetch(`${API_BASE_URL}/products`),
-        fetch(`${API_BASE_URL}/public/pricing-plans`),
-        fetch(`${API_BASE_URL}/public/hubs`),
-        fetch(`${API_BASE_URL}/public/faqs`),
-        fetch(`${API_BASE_URL}/public/research`),
-        fetch(`${API_BASE_URL}/collaborations`),
-      ]);
+      const response = await fetch(`${API_BASE_URL}/public/bootstrap`);
+      if (!response.ok) {
+        throw new Error(`Public content request failed with status ${response.status}`);
+      }
 
-      const extractResult = async (settledRes) => {
-        if (settledRes.status === 'fulfilled' && settledRes.value.ok) {
-          try {
-            const json = await settledRes.value.json();
-            if (json && json.success) {
-              return { success: true, data: json.data };
-            }
-          } catch {
-            return { success: false, data: null };
-          }
-        }
-        return { success: false, data: null };
-      };
-
-      const settingsResData = await extractResult(settingsRes);
-      const blocksResData = await extractResult(blocksRes);
-      const servicesResData = await extractResult(servicesRes);
-      const productsResData = await extractResult(productsRes);
-      const pricingResData = await extractResult(pricingRes);
-      const hubsResData = await extractResult(hubsRes);
-      const faqsResData = await extractResult(faqsRes);
-      const researchResData = await extractResult(researchRes);
-      const collaborationsResData = await extractResult(collaborationsRes);
-
-      // Convert blocks to dictionary keyed by `key`
-      let blocksMap = null;
-      if (blocksResData.success && blocksResData.data) {
-        blocksMap = {};
-        const bData = blocksResData.data;
-        if (bData.byKey && typeof bData.byKey === 'object') {
-          Object.assign(blocksMap, bData.byKey);
-        } else if (Array.isArray(bData.blocks)) {
-          bData.blocks.forEach((b) => {
-            if (b.key) blocksMap[b.key] = b;
-          });
-        } else if (Array.isArray(bData)) {
-          bData.forEach((b) => {
-            if (b.key) blocksMap[b.key] = b;
-          });
-        }
+      const json = await response.json();
+      const content = json?.data;
+      const collections = [
+        'services',
+        'products',
+        'pricing',
+        'team',
+        'hubs',
+        'faqs',
+        'research',
+        'collaborations',
+      ];
+      if (
+        !json?.success ||
+        !content ||
+        !content.settings ||
+        !content.blocks ||
+        typeof content.blocks !== 'object' ||
+        collections.some((key) => !Array.isArray(content[key]))
+      ) {
+        throw new Error('Public content API returned an invalid response');
       }
 
       setData((prev) => {
         const nextData = {
-          settings: settingsResData.success ? settingsResData.data : prev.settings,
-          blocks: blocksMap !== null ? blocksMap : prev.blocks,
-          services: servicesResData.success
-            ? (Array.isArray(servicesResData.data) ? servicesResData.data : [])
-            : prev.services,
-          products: productsResData.success
-            ? (Array.isArray(productsResData.data) ? productsResData.data : [])
-            : prev.products,
-          pricing: pricingResData.success
-            ? (Array.isArray(pricingResData.data) ? pricingResData.data : [])
-            : prev.pricing,
-          team: prev.team,
-          teamLoading: prev.teamLoading,
-          hubs: hubsResData.success
-            ? (Array.isArray(hubsResData.data) ? hubsResData.data : [])
-            : prev.hubs,
-          faqs: faqsResData.success
-            ? (Array.isArray(faqsResData.data) ? faqsResData.data : [])
-            : prev.faqs,
-          research: researchResData.success
-            ? (Array.isArray(researchResData.data) ? researchResData.data : [])
-            : prev.research,
-          collaborations: collaborationsResData.success
-            ? (Array.isArray(collaborationsResData.data) ? collaborationsResData.data : [])
-            : prev.collaborations,
+          ...content,
           loading: false,
+          teamLoading: false,
           error: null,
         };
 
@@ -192,9 +108,9 @@ export function useContent() {
       });
     } catch (err) {
       console.warn('AniHeal Public API fetch error, preserving local cache:', err);
-      setData((prev) => ({ ...prev, loading: false, error: err }));
+      setData((prev) => ({ ...prev, loading: false, teamLoading: false, error: err }));
     }
-  }, [fetchTeam]);
+  }, []);
 
   useEffect(() => {
     fetchAllContent();

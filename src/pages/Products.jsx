@@ -6,7 +6,7 @@ import Navbar from '../components/navigation/Navbar';
 import Footer from '../components/navigation/Footer';
 
 export default function Products() {
-  const { settings, products: dbProducts } = useContent();
+  const { settings, products: dbProducts, loading: contentLoading, error: contentError } = useContent();
   const [products, setProducts] = useState(() =>
     Array.isArray(dbProducts) && dbProducts.length > 0 ? dbProducts : []
   );
@@ -51,8 +51,15 @@ export default function Products() {
   ];
 
   useEffect(() => {
+    if (selectedCategory === 'all' && !searchTerm.trim()) {
+      setProducts(Array.isArray(dbProducts) ? dbProducts : []);
+      setLoading(Boolean(contentLoading));
+      setError(contentError && !dbProducts?.length ? 'Unable to load company products.' : '');
+      return;
+    }
+
     fetchProducts();
-  }, [selectedCategory, searchTerm]);
+  }, [selectedCategory, searchTerm, dbProducts, contentLoading, contentError]);
 
   const fetchProducts = async () => {
     try {

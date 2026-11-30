@@ -7,7 +7,7 @@ import Footer from '../components/navigation/Footer';
 
 export default function ProductDetail() {
   const { slug } = useParams();
-  const { settings, products } = useContent();
+  const { settings, products, loading: contentLoading } = useContent();
 
   const [product, setProduct] = useState(() => {
     if (products && Array.isArray(products)) {
@@ -46,29 +46,47 @@ export default function ProductDetail() {
       : `Till ${mpesaTill}`;
 
   useEffect(() => {
-    fetchProduct();
-    window.scrollTo(0, 0);
-  }, [slug]);
+    let active = true;
+    const cachedProduct = Array.isArray(products)
+      ? products.find((item) => item.slug === slug || item._id === slug)
+      : null;
 
-  const fetchProduct = async () => {
-    try {
+    if (cachedProduct) {
+      setProduct(cachedProduct);
+      setError('');
+      setLoading(false);
+    } else if (contentLoading) {
+      setProduct(null);
+      setLoading(true);
+    } else {
+      setProduct(null);
       setLoading(true);
       setError('');
-      const res = await productService.getProductBySlug(slug);
-      if (res && res.success && res.data) {
-        setProduct(res.data);
-      } else if (!product) {
-        setError('Veterinary product not found in catalog.');
-      }
-    } catch (err) {
-      console.error('Error fetching product by slug:', err);
-      if (!product) {
-        setError('Unable to load product details. Please verify your connection.');
-      }
-    } finally {
-      setLoading(false);
+      productService
+        .getProductBySlug(slug)
+        .then((res) => {
+          if (!active) return;
+          if (res && res.success && res.data) {
+            setProduct(res.data);
+          } else {
+            setError('Veterinary product not found in catalog.');
+          }
+        })
+        .catch((err) => {
+          if (!active) return;
+          console.error('Error fetching product by slug:', err);
+          setError('Unable to load product details. Please verify your connection.');
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
     }
-  };
+
+    window.scrollTo(0, 0);
+    return () => {
+      active = false;
+    };
+  }, [slug, products, contentLoading]);
 
   useEffect(() => {
     if (product) {

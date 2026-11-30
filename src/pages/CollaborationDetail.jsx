@@ -7,7 +7,7 @@ import Footer from '../components/navigation/Footer';
 
 export default function CollaborationDetail() {
   const { slug } = useParams();
-  const { collaborations } = useContent();
+  const { collaborations, loading: contentLoading } = useContent();
 
   const [story, setStory] = useState(() => {
     if (collaborations && Array.isArray(collaborations)) {
@@ -27,29 +27,47 @@ export default function CollaborationDetail() {
   const [commentErrorMsg, setCommentErrorMsg] = useState('');
 
   useEffect(() => {
-    fetchStory();
-    window.scrollTo(0, 0);
-  }, [slug]);
+    let active = true;
+    const cachedStory = Array.isArray(collaborations)
+      ? collaborations.find((item) => item.slug === slug || item._id === slug)
+      : null;
 
-  const fetchStory = async () => {
-    try {
+    if (cachedStory) {
+      setStory(cachedStory);
+      setError('');
+      setLoading(false);
+    } else if (contentLoading) {
+      setStory(null);
+      setLoading(true);
+    } else {
+      setStory(null);
       setLoading(true);
       setError('');
-      const res = await collaborationService.getCollaborationBySlug(slug);
-      if (res && res.success && res.data) {
-        setStory(res.data);
-      } else if (!story) {
-        setError('Collaboration article or research story not found.');
-      }
-    } catch (err) {
-      console.error('Error fetching collaboration details:', err);
-      if (!story) {
-        setError('Unable to load collaboration article. Please verify your connection.');
-      }
-    } finally {
-      setLoading(false);
+      collaborationService
+        .getCollaborationBySlug(slug)
+        .then((res) => {
+          if (!active) return;
+          if (res && res.success && res.data) {
+            setStory(res.data);
+          } else {
+            setError('Collaboration article or research story not found.');
+          }
+        })
+        .catch((err) => {
+          if (!active) return;
+          console.error('Error fetching collaboration details:', err);
+          setError('Unable to load collaboration article. Please verify your connection.');
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+
     }
-  };
+    window.scrollTo(0, 0);
+    return () => {
+      active = false;
+    };
+  }, [slug, collaborations, contentLoading]);
 
   useEffect(() => {
     if (story) {

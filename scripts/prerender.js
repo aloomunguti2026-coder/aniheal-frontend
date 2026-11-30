@@ -28,7 +28,7 @@ if (typeof globalThis.localStorage === 'undefined') {
   };
 }
 
-async function fetchWithTimeout(url, timeoutMs = 2000) {
+async function fetchWithTimeout(url, timeoutMs = 5000) {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -55,59 +55,28 @@ async function loadBuildData() {
   console.log(`📡 Checking for live content updates from ${apiBase}...`);
 
   try {
-    const [settingsRes, blocksRes, servicesRes, productsRes, collabsRes, teamRes, hubsRes] = await Promise.all([
-      fetchWithTimeout(`${apiBase}/public/settings`),
-      fetchWithTimeout(`${apiBase}/public/content/all`),
-      fetchWithTimeout(`${apiBase}/public/services`),
-      fetchWithTimeout(`${apiBase}/products`),
-      fetchWithTimeout(`${apiBase}/collaborations`),
-      fetchWithTimeout(`${apiBase}/public/team`),
-      fetchWithTimeout(`${apiBase}/public/hubs`),
-    ]);
+    const bootstrapRes = await fetchWithTimeout(`${apiBase}/public/bootstrap`);
 
     let mergedData = { ...fallbackData };
 
-    if (settingsRes?.success && settingsRes.data) {
-      mergedData.settings = settingsRes.data;
-    }
-
-    if (blocksRes?.success && blocksRes.data) {
-      const bData = blocksRes.data;
-      const blocksMap = {};
-      if (bData.byKey && typeof bData.byKey === 'object') {
-        Object.assign(blocksMap, bData.byKey);
-      } else if (Array.isArray(bData.blocks)) {
-        bData.blocks.forEach((b) => {
-          if (b.key) blocksMap[b.key] = b;
-        });
-      } else if (Array.isArray(bData)) {
-        bData.forEach((b) => {
-          if (b.key) blocksMap[b.key] = b;
-        });
+    if (bootstrapRes?.success && bootstrapRes.data) {
+      const { data } = bootstrapRes;
+      if (data.settings) mergedData.settings = data.settings;
+      if (data.blocks && typeof data.blocks === 'object') {
+        mergedData.blocks = { ...mergedData.blocks, ...data.blocks };
       }
-      if (Object.keys(blocksMap).length > 0) {
-        mergedData.blocks = { ...mergedData.blocks, ...blocksMap };
+      for (const key of [
+        'services',
+        'products',
+        'pricing',
+        'team',
+        'hubs',
+        'faqs',
+        'research',
+        'collaborations',
+      ]) {
+        if (Array.isArray(data[key])) mergedData[key] = data[key];
       }
-    }
-
-    if (servicesRes?.success && Array.isArray(servicesRes.data) && servicesRes.data.length > 0) {
-      mergedData.services = servicesRes.data;
-    }
-
-    if (productsRes?.success && Array.isArray(productsRes.data) && productsRes.data.length > 0) {
-      mergedData.products = productsRes.data;
-    }
-
-    if (collabsRes?.success && Array.isArray(collabsRes.data) && collabsRes.data.length > 0) {
-      mergedData.collaborations = collabsRes.data;
-    }
-
-    if (teamRes?.success && Array.isArray(teamRes.data) && teamRes.data.length > 0) {
-      mergedData.team = teamRes.data;
-    }
-
-    if (hubsRes?.success && Array.isArray(hubsRes.data) && hubsRes.data.length > 0) {
-      mergedData.hubs = hubsRes.data;
     }
 
     console.log('✔ Build content compiled successfully.');

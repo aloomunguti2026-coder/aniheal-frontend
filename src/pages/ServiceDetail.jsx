@@ -7,7 +7,7 @@ import Footer from '../components/navigation/Footer';
 
 export default function ServiceDetail() {
   const { slug } = useParams();
-  const { services } = useContent();
+  const { services, loading: contentLoading } = useContent();
 
   const [service, setService] = useState(() => {
     if (services && Array.isArray(services)) {
@@ -20,11 +20,50 @@ export default function ServiceDetail() {
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
 
   useEffect(() => {
-    fetchServiceDetail();
+    let active = true;
+    const cachedService = Array.isArray(services)
+      ? services.find((item) => item.slug === slug || item._id === slug || item.id === slug)
+      : null;
+
+    if (cachedService) {
+      setService(cachedService);
+      setError('');
+      setLoading(false);
+    } else if (contentLoading) {
+      setService(null);
+      setLoading(true);
+    } else {
+      setService(null);
+      setLoading(true);
+      setError('');
+      serviceService
+        .getServiceBySlug(slug)
+        .then((res) => {
+          if (!active) return;
+          if (res && res.success && res.data) {
+            setService(res.data);
+          } else {
+            setError('Clinical service protocol not found.');
+          }
+        })
+        .catch((err) => {
+          if (!active) return;
+          console.error('Failed to load clinical service protocol:', err);
+          setError('Unable to load clinical service protocol details.');
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    }
+
     if (typeof window !== 'undefined') {
       window.scrollTo(0, 0);
     }
-  }, [slug]);
+
+    return () => {
+      active = false;
+    };
+  }, [slug, services, contentLoading]);
 
   useEffect(() => {
     if (service && typeof document !== 'undefined') {
@@ -56,57 +95,6 @@ export default function ServiceDetail() {
       };
     }
   }, [service]);
-
-  const fetchServiceDetail = async () => {
-    try {
-      setLoading(true);
-      setError('');
-      const res = await serviceService.getServiceBySlug(slug);
-      if (res && res.success && res.data) {
-        setService(res.data);
-      } else if (!service) {
-        // Fallback to persisted cache if backend returned error
-        if (typeof window !== 'undefined') {
-          const cache = localStorage.getItem('aniheal_persisted_content_v3');
-          if (cache) {
-            try {
-              const parsed = JSON.parse(cache);
-              const found = (parsed.services || []).find((s) => s.slug === slug || s._id === slug || s.id === slug);
-              if (found) {
-                setService(found);
-                return;
-              }
-            } catch (e) {
-              console.warn('Unable to parse cached content:', e);
-            }
-          }
-        }
-        setError('Clinical service protocol not found.');
-      }
-    } catch (err) {
-      console.error('Failed to load service details from network, trying cache:', err);
-      if (!service) {
-        if (typeof window !== 'undefined') {
-          const cache = localStorage.getItem('aniheal_persisted_content_v3');
-          if (cache) {
-            try {
-              const parsed = JSON.parse(cache);
-              const found = (parsed.services || []).find((s) => s.slug === slug || s._id === slug || s.id === slug);
-              if (found) {
-                setService(found);
-                return;
-              }
-            } catch (e) {
-              console.warn('Failed to parse cache:', e);
-            }
-          }
-        }
-        setError('Unable to load clinical service protocol details.');
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const toggleFaq = (index) => {
     setOpenFaqIndex(openFaqIndex === index ? null : index);
